@@ -1,0 +1,755 @@
+{
+ "sequences": [
+  {
+   "name": "cruise holds while firing",
+   "mode": "manual",
+   "frames": [
+    [
+     "point",
+     0.2,
+     0.0,
+     false
+    ],
+    [
+     "open",
+     0.3,
+     0.1,
+     false
+    ],
+    [
+     "open",
+     -0.4,
+     0.2,
+     false
+    ],
+    [
+     "point",
+     0.0,
+     0.3,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.2,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.3,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": -0.4,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "fist is the only stop",
+   "mode": "manual",
+   "frames": [
+    [
+     "peace",
+     0.0,
+     0.0,
+     false
+    ],
+    [
+     "open",
+     0.0,
+     0.1,
+     false
+    ],
+    [
+     "fist",
+     0.5,
+     0.2,
+     false
+    ],
+    [
+     "open",
+     0.5,
+     0.3,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "peace",
+     "throttle": 1.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "peace",
+     "throttle": 1.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "unclear keeps the gear for 1 s",
+   "mode": "manual",
+   "frames": [
+    [
+     "point",
+     0.1,
+     0.0,
+     false
+    ],
+    [
+     "unknown",
+     0.1,
+     0.5,
+     false
+    ],
+    [
+     "unknown",
+     0.1,
+     1.0,
+     false
+    ],
+    [
+     "unknown",
+     0.1,
+     1.01,
+     false
+    ],
+    [
+     "point",
+     0.1,
+     1.1,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.1,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.1,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.1,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.1,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "no hand stops in manual",
+   "mode": "manual",
+   "frames": [
+    [
+     "peace",
+     0.0,
+     0.0,
+     false
+    ],
+    [
+     "none",
+     0.0,
+     0.3,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "peace",
+     "throttle": 1.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": false,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "reverse",
+   "mode": "manual",
+   "frames": [
+    [
+     "back",
+     -0.5,
+     0.0,
+     false
+    ],
+    [
+     "open",
+     -0.5,
+     0.2,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "back",
+     "throttle": -0.6,
+     "steer": -0.5,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "back",
+     "throttle": -0.6,
+     "steer": -0.5,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "special on a long open palm, once",
+   "mode": "manual",
+   "frames": [
+    [
+     "open",
+     0.0,
+     0.0,
+     true
+    ],
+    [
+     "open",
+     0.0,
+     0.5,
+     true
+    ],
+    [
+     "open",
+     0.0,
+     0.8,
+     true
+    ],
+    [
+     "open",
+     0.0,
+     1.2,
+     true
+    ],
+    [
+     "fist",
+     0.0,
+     1.3,
+     true
+    ],
+    [
+     "open",
+     0.0,
+     1.4,
+     true
+    ],
+    [
+     "open",
+     0.0,
+     2.2,
+     true
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": true,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": true,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "no special without charge",
+   "mode": "manual",
+   "frames": [
+    [
+     "open",
+     0.0,
+     0.0,
+     false
+    ],
+    [
+     "open",
+     0.0,
+     1.0,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "stop",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "auto: aim and fire, no hand keeps driving",
+   "mode": "auto",
+   "frames": [
+    [
+     "point",
+     -0.7,
+     0.0,
+     false
+    ],
+    [
+     "open",
+     0.4,
+     0.1,
+     false
+    ],
+    [
+     "none",
+     0.4,
+     0.4,
+     false
+    ],
+    [
+     "unknown",
+     0.9,
+     0.5,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": -0.7,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.4,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": false,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.9,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    }
+   ]
+  },
+  {
+   "name": "auto: peace fires special on the edge",
+   "mode": "auto",
+   "frames": [
+    [
+     "peace",
+     0.0,
+     0.0,
+     false
+    ],
+    [
+     "peace",
+     0.0,
+     0.1,
+     true
+    ],
+    [
+     "point",
+     0.0,
+     0.2,
+     true
+    ],
+    [
+     "peace",
+     0.0,
+     0.3,
+     true
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": true,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    }
+   ]
+  },
+  {
+   "name": "auto: fist switches to manual and stops",
+   "mode": "auto",
+   "frames": [
+    [
+     "open",
+     0.2,
+     0.0,
+     false
+    ],
+    [
+     "fist",
+     0.2,
+     0.1,
+     false
+    ],
+    [
+     "point",
+     0.2,
+     0.2,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.2,
+     "fire": true,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "auto"
+    },
+    {
+     "gear": "auto",
+     "throttle": 0.0,
+     "steer": 0.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": true,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 0.2,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  },
+  {
+   "name": "steer is clamped",
+   "mode": "manual",
+   "frames": [
+    [
+     "point",
+     3.0,
+     0.0,
+     false
+    ],
+    [
+     "point",
+     -3.0,
+     0.1,
+     false
+    ]
+   ],
+   "expect": [
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": 1.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    },
+    {
+     "gear": "point",
+     "throttle": 0.6,
+     "steer": -1.0,
+     "aim": 0.0,
+     "fire": false,
+     "special": false,
+     "to_manual": false,
+     "hand": true,
+     "mode": "manual"
+    }
+   ]
+  }
+ ]
+}

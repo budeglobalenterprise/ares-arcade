@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test rover_game/tests/game_rules.test.mjs rover_game/tests/game_controls.test.mjs rover_game/tests/hand_gestures.test.mjs rover_game/tests/game_render.test.mjs rover_game/tests/game_page.test.mjs"
+  }
+}

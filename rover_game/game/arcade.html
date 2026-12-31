@@ -1,0 +1,1809 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ares Arcade</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #0f172a;
+        --dim: #475569;
+        --panel: rgba(255, 255, 255, 0.88);
+        --line: rgba(148, 163, 184, 0.5);
+        --go: #157a3a;
+        --warn: #935f06;
+        --bad: #d31212;
+        --accent: #066f9e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #eef3f8;
+        color: var(--ink);
+        font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+      :root {
+        --top: var(--navH, 0px);
+      }
+      #view {
+        position: fixed;
+        inset: var(--top) 0 0 0;
+        width: 100%;
+        height: calc(100% - var(--top));
+        display: block;
+      }
+      #view.aim {
+        cursor: none;
+      }
+      #overlay {
+        position: fixed;
+        inset: var(--top) 0 0 0;
+        width: 100%;
+        height: calc(100% - var(--top));
+        pointer-events: none;
+      }
+      #hurt {
+        position: fixed;
+        inset: var(--top) 0 0 0;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow: inset 0 0 130px 30px rgba(220, 38, 38, 0.85);
+      }
+      #dashBar {
+        height: 6px;
+      }
+      #dashBar > div {
+        background: #38bdf8;
+      }
+      .paints {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .paints i {
+        display: inline-block;
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        margin-right: 7px;
+        vertical-align: -2px;
+      }
+      .goals {
+        margin: 2px 0 10px;
+        color: #0f172a;
+        font-size: 0.9rem;
+      }
+      .goals .miss {
+        color: var(--dim);
+      }
+      .hud {
+        position: fixed;
+        pointer-events: none;
+        text-shadow: 0 1px 3px #ffffff;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 12px;
+        backdrop-filter: blur(4px);
+      }
+      #hudTL {
+        top: calc(var(--top) + 12px);
+        left: 12px;
+        max-width: 46vw;
+      }
+      #levelName {
+        font-weight: 800;
+        font-size: 1.15rem;
+        letter-spacing: 0.02em;
+      }
+      #objective {
+        color: #0f172a;
+      }
+      #timer {
+        font: 700 1.6rem/1 ui-monospace, Consolas, monospace;
+        margin-top: 4px;
+      }
+      #timer.low {
+        color: var(--bad);
+        animation: blink 0.5s infinite alternate;
+      }
+      @keyframes blink {
+        to {
+          opacity: 0.4;
+        }
+      }
+      #hudTR {
+        top: calc(var(--top) + 12px);
+        right: 12px;
+        text-align: right;
+      }
+      #score {
+        font: 800 1.9rem/1 ui-monospace, Consolas, monospace;
+      }
+      #combo {
+        font-weight: 800;
+        color: var(--warn);
+        min-height: 1.3em;
+      }
+      #combo.pop {
+        animation: pop 0.25s;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(1.6);
+        }
+      }
+      #hudBL {
+        left: 12px;
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      #hearts {
+        font-size: 1.4rem;
+        letter-spacing: 2px;
+      }
+      .bar {
+        width: 190px;
+        height: 10px;
+        background: rgba(15, 23, 42, 0.15);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar > div {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #a855f7, #f0abfc);
+        transition: width 0.15s;
+      }
+      #specialBar.full > div {
+        background: linear-gradient(90deg, #facc15, #fde047);
+        box-shadow: 0 0 12px #fde047;
+      }
+      #powers {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        max-width: 260px;
+      }
+      .pw {
+        font-size: 0.8rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(238, 243, 248, 0.88);
+        border: 1px solid currentColor;
+      }
+      #modeBadge {
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+      #modeBadge.auto {
+        color: var(--accent);
+      }
+      #modeBadge.manual {
+        color: var(--go);
+      }
+      #gear {
+        color: var(--dim);
+        font-weight: 600;
+      }
+      #minimap {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        width: 170px;
+        height: 170px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: rgba(238, 243, 248, 0.88);
+        pointer-events: none;
+      }
+      #bossWrap {
+        top: calc(var(--top) + 14px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(520px, 50vw);
+        display: none;
+        text-align: center;
+      }
+      #bossBar {
+        width: 100%;
+        height: 14px;
+      }
+      #bossBar > div {
+        background: linear-gradient(90deg, #be123c, #fb7185);
+      }
+      #banner {
+        top: 30%;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 2.6rem;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      #banner.show {
+        opacity: 1;
+      }
+      #banner small {
+        display: block;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #0f172a;
+      }
+      .floater {
+        position: fixed;
+        pointer-events: none;
+        font-weight: 900;
+        color: #796601;
+        text-shadow: 0 2px 4px #ffffff;
+        transform: translate(-50%, -50%);
+        animation: float 0.9s ease-out forwards;
+      }
+      @keyframes float {
+        to {
+          transform: translate(-50%, -160%);
+          opacity: 0;
+        }
+      }
+      #safety {
+        top: var(--top);
+        left: 0;
+        right: 0;
+        background: rgba(239, 68, 68, 0.92);
+        text-align: center;
+        font-weight: 800;
+        padding: 6px;
+        display: none;
+      }
+      /* gesture camera, mirrored like a selfie */
+      #gestureBox {
+        position: fixed;
+        left: 12px;
+        bottom: 150px;
+        width: 200px;
+        display: none;
+      }
+      #gestureBox .cam {
+        position: relative;
+        width: 200px;
+        height: 150px;
+        border-radius: 10px;
+        overflow: hidden;
+        transform: scaleX(-1);
+        background: #eef3f8;
+      }
+      #gestureBox video,
+      #gestureBox canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #gestureAction {
+        margin-top: 4px;
+        font-weight: 800;
+        text-align: center;
+      }
+      #gestureNote {
+        font-size: 0.75rem;
+        color: var(--dim);
+        text-align: center;
+      }
+      /* screens */
+      .screen {
+        position: fixed;
+        inset: var(--top) 0 0 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(ellipse at center, rgba(238, 243, 248, 0.88), rgba(238, 243, 248, 0.92));
+        z-index: 10;
+      }
+      .screen.show {
+        display: flex;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px 26px;
+        min-width: 340px;
+        max-width: min(920px, 94vw);
+        max-height: 92vh;
+        overflow: auto;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 2.6rem;
+        letter-spacing: 0.06em;
+        background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      h2 {
+        margin: 0 0 10px;
+      }
+      .sub {
+        color: var(--dim);
+        margin-bottom: 14px;
+      }
+      button,
+      .btn {
+        font: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: #e2e8f0;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 9px 16px;
+        margin: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button.primary {
+        color: #ffffff;
+        background: linear-gradient(180deg, #0284c7, #0369a1);
+        border-color: #38bdf8;
+      }
+      button.on {
+        background: #def7e8;
+        border-color: var(--go);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .help {
+        text-align: left;
+        color: #0f172a;
+        font-size: 0.86rem;
+        margin-top: 12px;
+        columns: 2;
+        column-gap: 24px;
+      }
+      .help b {
+        color: var(--ink);
+      }
+      .stars {
+        font-size: 2.4rem;
+        letter-spacing: 6px;
+      }
+      .stars .off {
+        opacity: 0.2;
+      }
+      .big {
+        font: 800 2rem/1.1 ui-monospace, Consolas, monospace;
+      }
+      .muted {
+        color: var(--dim);
+        font-size: 0.85rem;
+      }
+      .worlds {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 10px;
+        text-align: left;
+        margin-top: 8px;
+      }
+      .world {
+        border-radius: 12px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+      }
+      .world.locked {
+        opacity: 0.45;
+      }
+      .world h3 {
+        margin: 0 0 6px;
+        font-size: 0.95rem;
+        display: flex;
+        justify-content: space-between;
+      }
+      .lvls {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+      }
+      .lvl {
+        margin: 0;
+        padding: 4px 0 2px;
+        font-size: 0.85rem;
+        line-height: 1.1;
+      }
+      .lvl small {
+        display: block;
+        font-size: 0.62rem;
+        color: #7d6403;
+        letter-spacing: 1px;
+        min-height: 0.8em;
+      }
+      .lvl.boss {
+        border-color: #fb7185;
+      }
+      .lvl.next {
+        border-color: #38bdf8;
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      }
+      .scores {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      .scores td,
+      .scores th {
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      .scores td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .tlvls {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+        gap: 5px;
+        max-height: 55vh;
+        overflow-y: auto;
+      }
+      .shop {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 10px;
+        text-align: left;
+      }
+      .upg {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: rgba(226, 232, 240, 0.88);
+      }
+      .upg b {
+        font-size: 1rem;
+      }
+      .pips {
+        letter-spacing: 3px;
+        color: #066f9e;
+        margin: 4px 0;
+      }
+      .pips .off {
+        color: #334155;
+      }
+      .coins {
+        color: #7d6403;
+        font-weight: 800;
+      }
+      .trophies {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 6px;
+        text-align: left;
+        margin-top: 8px;
+      }
+      .trophy {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 7px 9px;
+        font-size: 0.82rem;
+        opacity: 0.45;
+      }
+      .trophy.got {
+        opacity: 1;
+        border-color: #facc15;
+        background: rgba(250, 204, 21, 0.08);
+      }
+      .trophy b {
+        display: block;
+      }
+      #achToasts {
+        position: fixed;
+        right: 12px;
+        top: calc(var(--top) + 90px);
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+      .achToast {
+        background: linear-gradient(90deg, #a16207, #ca8a04);
+        border: 1px solid #fde047;
+        border-radius: 12px;
+        padding: 9px 14px;
+        font-weight: 800;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        animation: achIn 0.35s ease-out;
+      }
+      .achToast small {
+        display: block;
+        font-weight: 600;
+        color: #0f172a;
+      }
+      @keyframes achIn {
+        from {
+          transform: translateX(120%);
+        }
+      }
+      input[type="number"] {
+        width: 80px;
+        font: inherit;
+        padding: 7px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: var(--ink);
+      }
+    </style>
+    <script src="./three.min.js"></script>
+    <script src="../../brand/brand.js"></script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hurt"></div>
+    <canvas id="overlay"></canvas>
+
+    <div id="safety" class="hud"></div>
+    <div id="hudTL" class="hud panel">
+      <div id="levelName">Ares Arcade</div>
+      <div id="objective"></div>
+      <div id="timer"></div>
+    </div>
+    <div id="hudTR" class="hud panel">
+      <div id="score">0</div>
+      <div id="combo"></div>
+      <div><span id="modeBadge" class="manual">MANUAL</span> <span id="gear"></span></div>
+    </div>
+    <div id="bossWrap" class="hud">
+      <div id="bossName" style="font-weight: 800">BOSS</div>
+      <div id="bossBar" class="bar"><div></div></div>
+    </div>
+    <div id="hudBL" class="hud panel">
+      <div id="hearts"></div>
+      <div class="muted">Special <span id="specialHint"></span></div>
+      <div id="specialBar" class="bar"><div></div></div>
+      <div class="muted">Dash <span id="dashHint"></span></div>
+      <div id="dashBar" class="bar"><div></div></div>
+      <div id="powers"></div>
+    </div>
+    <canvas id="minimap" width="170" height="170"></canvas>
+    <div id="banner" class="hud"></div>
+
+    <div id="gestureBox" class="hud panel">
+      <div class="cam"><video id="gestureVideo" playsinline muted></video><canvas id="gestureCanvas"></canvas></div>
+      <div id="gestureAction">-</div>
+      <div id="gestureNote"></div>
+    </div>
+
+    <div id="titleScreen" class="screen show">
+      <div class="card">
+        <h1 data-brand="arcadeName">Ares Arcade</h1>
+        <div class="sub">100 levels of tank battles, races, puzzles and bosses. Drive with your hand, or let the tank drive and just shoot.</div>
+        <div class="row">
+          <button class="primary" id="continueBtn" style="display: none">Continue</button>
+          <button class="primary" id="playBtn">Play</button>
+          <button id="mapBtn">World map</button>
+        </div>
+        <div class="row">
+          <button id="dailyBtn">Daily Challenge</button>
+          <button id="endlessBtn">Endless</button>
+          <button id="timeBtn">Time Attack</button>
+          <button id="scoresBtn">High scores</button>
+        </div>
+        <div class="row">
+          <button id="shopBtn">Garage (upgrades)</button>
+          <button id="trophyBtn">Trophies</button>
+          <button id="soundBtn">Sound: ON</button>
+          <button id="gfxBtn">Graphics: Auto</button>
+        </div>
+        <div class="row muted"><span id="profileLine"></span><button id="profileBtn" style="padding: 4px 10px">Profiles</button></div>
+        <div id="progressLine" class="muted"></div>
+        <div class="row" style="margin-top: 8px">
+          <button id="modeBtn">Mode: Manual</button>
+          <button id="gestureBtn">Hand gestures: OFF</button>
+        </div>
+        <div id="gestureErr" class="muted" style="color: var(--bad)"></div>
+        <div id="padLine" class="muted">Pad: press a button</div>
+        <p class="muted"><a href="https://games.budeglobal.in/" rel="noopener" target="_blank">More games at games.budeglobal.in</a></p>
+        <div class="help">
+          <div><b>Hand (webcam)</b></div>
+          <div><b>Open palm</b>: fire (the tank keeps rolling)</div>
+          <div><b>Fist</b>: stop (the only stop). In auto mode it also switches to manual.</div>
+          <div><b>Point up</b>: cruise forward; <b>peace</b>: cruise fast; <b>point down</b>: reverse</div>
+          <div><b>Palm left/right</b>: steer (manual) or aim the turret (auto)</div>
+          <div><b>Hold open palm</b> when the special bar glows: special weapon (peace in auto mode)</div>
+          <div><b>Keys</b></div>
+          <div><b>W/S, arrows</b>: drive; <b>A/D</b>: steer (aim in auto)</div>
+          <div><b>Space</b>: fire; <b>X</b>: special; <b>Q/E</b>: turret; <b>C</b>: dash</div>
+          <div><b>Mouse</b>: move to aim, left button fires, right button special</div>
+          <div><b>Dash</b>: a short dodge; nothing can hurt you during it</div>
+          <div><b>Red barrels</b>: push them, shoot them. A glowing muzzle is about to fire.</div>
+          <div><b>Red circles</b>: a mortar round lands there. Keep moving.</div>
+          <div><b>Bosses</b>: each has its own moves. One that charges into a wall is stunned.</div>
+          <div><b>M</b>: auto/manual; <b>P / Esc</b>: pause</div>
+          <div><b>Gamepad</b> (Xbox layout, as in the sim)</div>
+          <div><b>Left stick / d-pad</b>: drive and steer; <b>right stick</b>: turret (aim in auto)</div>
+          <div><b>A or RT</b>: fire; <b>X</b>: special; <b>B</b>: stop (auto: back to manual); <b>LB/RB</b>: turret; <b>LT</b>: dash</div>
+          <div><b>Y</b>: auto/manual; <b>Start</b>: pause. Menus: <b>A</b> = main button, <b>B</b> = back</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mapScreen" class="screen">
+      <div class="card" style="width: min(1100px, 96vw)">
+        <h2>World map</h2>
+        <div id="mapStars" class="sub"></div>
+        <div id="worlds" class="worlds"></div>
+        <div class="row" style="margin-top: 10px"><button id="mapBackBtn">Back</button><button id="mapShopBtn">Garage</button></div>
+      </div>
+    </div>
+
+    <div id="shopScreen" class="screen">
+      <div class="card" style="width: min(900px, 96vw)">
+        <h2>Garage</h2>
+        <div class="sub">Spend coins on upgrades for every level. You have <span class="coins" id="shopCoins">0</span> coins.</div>
+        <div id="shopList" class="shop"></div>
+        <h3 style="margin: 16px 0 0">Paint</h3>
+        <div class="muted">Earned with stars. You have <span id="paintStars">0</span>.</div>
+        <div id="paintList" class="paints"></div>
+        <div class="row" style="margin-top: 12px"><button id="shopBackBtn">Back</button></div>
+      </div>
+    </div>
+
+    <div id="trophyScreen" class="screen">
+      <div class="card" style="width: min(1000px, 96vw)">
+        <h2>Trophies</h2>
+        <div class="sub" id="trophyCount"></div>
+        <div id="trophyList" class="trophies"></div>
+        <div class="row" style="margin-top: 12px"><button id="trophyBackBtn">Back</button></div>
+      </div>
+    </div>
+
+    <div id="timeScreen" class="screen">
+      <div class="card" style="width: min(900px, 96vw)">
+        <h2>Time Attack</h2>
+        <div class="sub">Replay any level you have cleared as fast as you can. Your best time per level is kept.</div>
+        <div id="timeList" class="tlvls"></div>
+        <div class="row" style="margin-top: 12px"><button id="timeBackBtn">Back</button></div>
+      </div>
+    </div>
+
+    <div id="scoresScreen" class="screen">
+      <div class="card" style="width: min(700px, 96vw)">
+        <h2>High scores</h2>
+        <div class="sub" id="scoresSub"></div>
+        <table class="scores">
+          <thead><tr><th>#</th><th>Score</th><th>Run</th><th>Mode</th><th>When</th></tr></thead>
+          <tbody id="scoresBody"></tbody>
+        </table>
+        <div class="row" style="margin-top: 12px"><button id="scoresBackBtn">Back</button></div>
+      </div>
+    </div>
+
+    <div id="profileScreen" class="screen">
+      <div class="card" style="width: min(620px, 96vw)">
+        <h2>Profiles</h2>
+        <div class="sub">Each profile has its own progress. It is kept in this browser and as a file on the server (<code>saves/&lt;name&gt;.json</code>), so it follows you to another computer; the newer copy wins.</div>
+        <div id="profileList" class="row" style="flex-direction: column; align-items: stretch"></div>
+        <div class="row" style="margin-top: 8px">
+          <input id="profileName" type="text" maxlength="24" placeholder="new profile name (a-z, 0-9)" style="font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: var(--ink); flex: 1" />
+          <button id="profileNewBtn">Create</button>
+        </div>
+        <div id="profileErr" class="muted" style="color: #d40707"></div>
+        <div class="row" style="margin-top: 10px">
+          <button id="exportBtn">Export this profile</button>
+          <button id="importBtn">Import a file</button>
+          <input id="importFile" type="file" accept=".json,application/json" style="display: none" />
+          <button id="profileBackBtn">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="achToasts"></div>
+
+    <div id="pauseScreen" class="screen">
+      <div class="card">
+        <h2 id="pauseTitle">Paused</h2>
+        <div id="pauseWhy" class="sub"></div>
+        <div class="row">
+          <button class="primary" id="resumeBtn">Resume</button>
+          <button id="restartBtn">Restart level</button>
+          <button id="quitBtn">Quit to title</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="screen">
+      <div class="card">
+        <h2 id="resultTitle">Level clear!</h2>
+        <div id="resultStars" class="stars"></div>
+        <div id="resultGoals" class="goals"></div>
+        <div id="resultScore" class="big"></div>
+        <div id="resultInfo" class="sub"></div>
+        <div id="resultReward" class="sub" style="color: #7d6403"></div>
+        <div class="row">
+          <button class="primary" id="nextBtn">Next level</button>
+          <button id="retryBtn">Retry</button>
+          <button id="titleBtn">World map</button>
+          <button id="resultShopBtn">Garage</button>
+        </div>
+        <div class="muted">Hand: hold <b>point up</b> for the first button, <b>fist</b> for the world map.</div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { GameControls } from "./controls.js";
+      import { levelSpec, dailySpec, TEMPLATES, LEVELS, WORLDS, isBoss } from "./levels.js";
+      import { createGame, restoreGame, snapshot, specKey, step, objective, waypoint, starsFor, comboMult, POWERUP_INFO, KINDS, DASH, shrinkHalf, botInput, bossOf } from "./engine.js";
+      import * as Save from "./save.js";
+      import { createAudio } from "./audio.js";
+      import { ACHIEVEMENTS, ACH_COINS, checkAchievements } from "./achievements.js";
+      import { UPGRADES } from "./engine.js";
+      import { createView, PICKUP_COLOURS } from "./render.js";
+      import { PAINTS } from "./look.js";
+      import { createGestureCam } from "./gesture_cam.js";
+      import { createPad, padLabel } from "./gamepad.js";
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("view");
+      const GFX = ["auto", "high", "medium", "low"]; // kept per device, not in the profile
+      let graphics = "auto";
+      try {
+        graphics = new URLSearchParams(location.search).get("graphics") || localStorage.getItem("rover-arcade-graphics");
+      } catch {}
+      if (!GFX.includes(graphics)) graphics = "auto";
+      const view = createView(THREE, canvas, { graphics, phone: !!globalThis.matchMedia && matchMedia("(pointer: coarse)").matches });
+      const cam = createGestureCam($("gestureVideo"), $("gestureCanvas"));
+      const controls = new GameControls("manual");
+
+      const storage = (() => {
+        try {
+          localStorage.setItem("rover-arcade-probe", "1");
+          localStorage.removeItem("rover-arcade-probe");
+          return localStorage;
+        } catch {
+          const m = new Map(); // private mode: progress lasts for this tab only
+          return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+        }
+      })();
+      let save = Save.load(storage, Save.localProfiles(storage).current);
+      // The server keeps a copy of each profile (saves/<name>.json); the newer copy wins on both sides.
+      const sync = { ok: null, timer: 0 };
+      function persist() {
+        Save.store(storage, save);
+        clearTimeout(sync.timer);
+        sync.timer = setTimeout(pushSave, 1500);
+      }
+      function adopt(remote) {
+        save = Save.normalize(remote, save.profile);
+        Save.store(storage, save, save.updated); // keep its time: it is that copy, not a new change
+        sfx.enabled = save.settings.sound !== false;
+        if (screen === "title") toTitle();
+      }
+      async function pushSave() {
+        try {
+          const r = await noServer("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profile: save.profile, save }) });
+          const j = await r.json();
+          sync.ok = !!j.ok;
+          if (j.ok && j.kept === "server" && j.save) adopt(j.save);
+        } catch {
+          sync.ok = false;
+        }
+        profileLine();
+      }
+      async function pullSave() {
+        try {
+          const j = await (await noServer(`/api/save?profile=${encodeURIComponent(save.profile)}`, { cache: "no-store" })).json();
+          sync.ok = !!j.ok;
+          if (j.ok && j.save && (+j.save.updated || 0) > (save.updated || 0)) adopt(j.save);
+          else if (j.ok && save.updated) pushSave();
+        } catch {
+          sync.ok = false;
+        }
+        profileLine();
+      }
+      function profileLine() {
+        const el = $("profileLine");
+        if (el) el.textContent = `Profile: ${save.profile}${sync.ok === false ? " (saved in this browser)" : sync.ok ? " (saved here and on the server)" : ""}`;
+      }
+      function noServer() { return Promise.reject(new Error("no server")); } // static copy saves in this browser only
+      const sfx = createAudio();
+      sfx.enabled = save.settings.sound !== false;
+      document.addEventListener(
+        "click",
+        (e) => {
+          if (e.target && e.target.tagName === "BUTTON") {
+            sfx.unlock();
+            sfx.play("click");
+          }
+        },
+        true,
+      );
+      let spec = null,
+        run = { kind: "level", n: 1 }, // level, endless (n, total), daily (date), time (n)
+        game = null,
+        lastCheckpoint = 0,
+        screen = "title",
+        paused = false,
+        safetyWhy = "",
+        mode = save.settings.mode === "auto" ? "auto" : "manual",
+        demo = true,
+        lastT = performance.now(),
+        bannerT = 0;
+
+      // ---------------------------------------------------------------- keys
+      const keys = new Set();
+      addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        keys.add(e.code);
+        if (e.code === "KeyC" && !e.repeat) dashKey = true;
+        if (e.code === "KeyM" && screen === "play") setMode(mode === "auto" ? "manual" : "auto");
+        if ((e.code === "KeyP" || e.code === "Escape") && screen === "play") togglePause();
+        if (e.code === "Space") e.preventDefault();
+      });
+      addEventListener("keyup", (e) => keys.delete(e.code));
+      addEventListener("blur", () => keys.clear());
+      const key = (...c) => c.some((k) => keys.has(k));
+
+      // ---------------------------------------------------------------- mouse
+      // Moving it takes over the turret; 4 s without it (or Q/E, or a pad's turret) hands it back to aim assist.
+      const mouse = { x: 0, y: 0, fire: false, special: false, at: -1e9 };
+      const mouseOn = (now) => mouse.fire || now - mouse.at < 4000;
+      function mouseMove(e) {
+        if (e.pointerType === "touch") return;
+        const r = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+        mouse.at = performance.now();
+      }
+      addEventListener("pointermove", mouseMove);
+      addEventListener("pointerdown", (e) => {
+        if (e.target !== canvas || screen !== "play" || paused || e.pointerType === "touch") return;
+        mouseMove(e);
+        sfx.unlock();
+        if (e.button === 0) mouse.fire = true;
+        else if (e.button === 2) mouse.special = true;
+      });
+      addEventListener("pointerup", () => (mouse.fire = false));
+      addEventListener("blur", () => (mouse.fire = false));
+      addEventListener("contextmenu", (e) => {
+        if (e.target === canvas) e.preventDefault();
+      });
+      let dashKey = false;
+
+      // a hidden tab is a safety stop: pause the game (and stop a real rover)
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && screen === "play" && !paused) pause("The tab was hidden, so the game paused.");
+      });
+      addEventListener("pagehide", () => {
+        if (screen === "play") checkpoint();
+      });
+
+      // ---------------------------------------------------------------- saving
+      // A level in progress is checkpointed every 30 s of play, on pause and when you leave, so a reload
+      // resumes it. Finishing (won or lost) or restarting the level clears it.
+      function checkpoint() {
+        if (demo || !game || game.status !== "playing" || run.kind !== "level") return; // only story levels resume
+        save.resume = { key: specKey(spec), n: spec.n, state: snapshot(game), at: Date.now() };
+        lastCheckpoint = game.t;
+        persist();
+      }
+      function clearResume() {
+        if (save.resume) {
+          save.resume = null;
+          persist();
+        }
+      }
+
+      // ---------------------------------------------------------------- screens
+      function show(id) {
+        for (const s of document.querySelectorAll(".screen")) s.classList.toggle("show", s.id === id);
+      }
+      function setMode(m) {
+        mode = m;
+        controls.setMode(m);
+        if (game && !demo) game.mode = m;
+        save.settings.mode = m;
+        persist();
+        $("modeBtn").textContent = `Mode: ${m === "auto" ? "Auto (tank drives, you aim and fire)" : "Manual"}`;
+        banner(m === "auto" ? "AUTO MODE" : "MANUAL MODE", m === "auto" ? "Palm aims the turret, open palm fires" : "Point up to cruise, fist to stop", 1.2);
+      }
+      $("modeBtn").onclick = () => setMode(mode === "auto" ? "manual" : "auto");
+      $("gestureBtn").onclick = async () => {
+        $("gestureErr").textContent = "";
+        if (cam.state.enabled) {
+          cam.stop();
+          $("gestureBox").style.display = "none";
+          $("gestureBtn").textContent = "Hand gestures: OFF";
+          $("gestureBtn").classList.remove("on");
+          return;
+        }
+        $("gestureBtn").textContent = "Starting camera...";
+        try {
+          await cam.start();
+          $("gestureBox").style.display = "block";
+          $("gestureBtn").textContent = "Hand gestures: ON";
+          $("gestureBtn").classList.add("on");
+        } catch (e) {
+          $("gestureErr").textContent = String((e && e.message) || e);
+          $("gestureBtn").textContent = "Hand gestures: OFF";
+        }
+      };
+      $("playBtn").onclick = () => startLevel(save.unlocked);
+      $("continueBtn").onclick = () => continueSaved();
+      $("mapBtn").onclick = () => showMap();
+      $("mapBackBtn").onclick = () => toTitle();
+      let shopBack = "title";
+      const openShop = (from) => ((shopBack = from), showShop());
+      $("shopBtn").onclick = () => openShop("title");
+      $("mapShopBtn").onclick = () => openShop("map");
+      $("resultShopBtn").onclick = () => openShop("map");
+      $("shopBackBtn").onclick = () => (shopBack === "map" ? showMap() : toTitle());
+      $("trophyBtn").onclick = () => showTrophies();
+      $("dailyBtn").onclick = () => startDaily();
+      $("endlessBtn").onclick = () => startEndless(LEVELS + 1, 0);
+      $("timeBtn").onclick = () => showTimeAttack();
+      $("scoresBtn").onclick = () => showScores();
+      $("timeBackBtn").onclick = () => toTitle();
+      $("scoresBackBtn").onclick = () => toTitle();
+      $("profileBtn").onclick = () => showProfiles();
+      $("profileBackBtn").onclick = () => toTitle();
+      $("profileNewBtn").onclick = () => {
+        const name = $("profileName").value.trim().toLowerCase();
+        if (!/^[a-z0-9_-]{1,24}$/.test(name)) return ($("profileErr").textContent = "Use 1-24 letters a-z, digits, _ or -.");
+        switchProfile(name);
+      };
+      $("exportBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify(save, null, 1)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `rover-arcade-${save.profile}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      };
+      $("importBtn").onclick = () => $("importFile").click();
+      $("importFile").onchange = async () => {
+        const f = $("importFile").files[0];
+        $("importFile").value = "";
+        if (!f) return;
+        try {
+          const raw = JSON.parse(await f.text());
+          if (!raw || raw.v !== Save.SAVE_VERSION) throw new Error("not an Ares Arcade save");
+          const name = (String(raw.profile || save.profile).toLowerCase().match(/^[a-z0-9_-]{1,24}$/) || [save.profile])[0];
+          if (!confirm(`Import "${f.name}" as profile "${name}"? It replaces that profile's progress here and on the server.`)) return;
+          save = Save.normalize(raw, name);
+          Save.store(storage, save); // newest now, so it wins everywhere
+          await noServer("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profile: name, save, force: true }) }).catch(() => {});
+          toTitle();
+        } catch (e) {
+          $("profileErr").textContent = `Could not import: ${e.message}`;
+        }
+      };
+
+      async function showProfiles() {
+        screen = "profiles";
+        $("profileErr").textContent = "";
+        const names = new Map(Save.localProfiles(storage).names.map((n) => [n, "this browser"]));
+        try {
+          const j = await (await noServer("/api/save/profiles", { cache: "no-store" })).json();
+          for (const p of j.profiles || []) names.set(p.name, names.has(p.name) ? "this browser and the server" : "the server");
+        } catch {}
+        names.set(save.profile, names.get(save.profile) || "this browser");
+        const box = $("profileList");
+        box.innerHTML = "";
+        for (const [n, where] of names) {
+          const b = document.createElement("button");
+          b.className = n === save.profile ? "on" : "";
+          b.textContent = `${n}${n === save.profile ? " (playing)" : ""} - ${where}`;
+          b.onclick = () => switchProfile(n);
+          box.appendChild(b);
+        }
+        show("profileScreen");
+      }
+
+      function switchProfile(name) {
+        if (name !== save.profile) {
+          save = Save.load(storage, name);
+          Save.store(storage, save, save.updated || 0); // remember it as the current profile
+          sfx.enabled = save.settings.sound !== false;
+          setMode(save.settings.mode === "auto" ? "auto" : "manual");
+          bannerT = 0.01;
+          pullSave();
+        }
+        toTitle();
+      }
+      $("trophyBackBtn").onclick = () => toTitle();
+      const gfxText = () => ($("gfxBtn").textContent = `Graphics: ${graphics[0].toUpperCase()}${graphics.slice(1)}`);
+      $("gfxBtn").onclick = () => {
+        graphics = GFX[(GFX.indexOf(graphics) + 1) % GFX.length];
+        try {
+          localStorage.setItem("rover-arcade-graphics", graphics);
+        } catch {}
+        view.setGraphics(graphics);
+        gfxText();
+      };
+      gfxText();
+      $("soundBtn").onclick = () => {
+        sfx.enabled = !sfx.enabled;
+        save.settings.sound = sfx.enabled;
+        persist();
+        $("soundBtn").textContent = `Sound: ${sfx.enabled ? "ON" : "OFF"}`;
+      };
+      $("soundBtn").textContent = `Sound: ${sfx.enabled ? "ON" : "OFF"}`;
+
+      function paintNow() {
+        const q = PAINTS.find((x) => x.id === save.settings.paint);
+        return q && Save.totalStars(save) >= q.stars ? q.id : PAINTS[0].id;
+      }
+
+      function showShop() {
+        screen = "shop";
+        $("shopCoins").textContent = save.coins;
+        const box = $("shopList");
+        box.innerHTML = "";
+        for (const [k, u] of Object.entries(UPGRADES)) {
+          const lvl = save.upgrades[k] || 0;
+          const cost = lvl < u.max ? u.cost[lvl] : null;
+          const div = document.createElement("div");
+          div.className = "upg";
+          div.innerHTML =
+            `<b>${u.name}</b> <span class="muted">${u.desc} per level</span>` +
+            `<div class="pips">${"●".repeat(lvl)}<span class="off">${"●".repeat(u.max - lvl)}</span></div>`;
+          const b = document.createElement("button");
+          b.className = cost != null && save.coins >= cost ? "primary" : "";
+          b.textContent = cost == null ? "Maxed" : `Buy for ${cost} coins`;
+          b.disabled = cost == null || save.coins < cost;
+          b.onclick = () => {
+            if (cost == null || save.coins < cost) return;
+            save.coins -= cost;
+            save.upgrades[k] = lvl + 1;
+            sfx.play("coin");
+            achievementsCheck(null);
+            persist();
+            showShop();
+          };
+          div.appendChild(b);
+          box.appendChild(div);
+        }
+        const stars = Save.totalStars(save);
+        $("paintStars").textContent = stars;
+        const list = $("paintList");
+        list.innerHTML = "";
+        for (const q of PAINTS) {
+          const b = document.createElement("button");
+          const mine = paintNow() === q.id;
+          b.className = mine ? "on" : "";
+          b.disabled = stars < q.stars;
+          b.innerHTML = `<i style="background:#${q.hull.toString(16).padStart(6, "0")}"></i>${q.name}${stars < q.stars ? ` (${q.stars} ★)` : ""}`;
+          b.onclick = () => {
+            save.settings.paint = q.id;
+            view.setPaint(q.id);
+            persist();
+            showShop();
+          };
+          list.appendChild(b);
+        }
+        show("shopScreen");
+      }
+
+      function showTrophies() {
+        screen = "trophies";
+        const got = ACHIEVEMENTS.filter((a) => save.achievements[a.id]).length;
+        $("trophyCount").textContent = `${got} of ${ACHIEVEMENTS.length} unlocked - each pays ${ACH_COINS} coins`;
+        $("trophyList").innerHTML = ACHIEVEMENTS.map(
+          (a) => `<div class="trophy ${save.achievements[a.id] ? "got" : ""}"><b>${save.achievements[a.id] ? "🏆 " : ""}${a.name}</b>${a.desc}</div>`,
+        ).join("");
+        show("trophyScreen");
+      }
+
+      function achievementsCheck(g) {
+        const fresh = checkAchievements(save, g);
+        fresh.forEach((a, i) =>
+          setTimeout(() => {
+            sfx.play("unlock");
+            const el = document.createElement("div");
+            el.className = "achToast";
+            el.innerHTML = `🏆 ${a.name}<small>${a.desc} - +${ACH_COINS} coins</small>`;
+            $("achToasts").appendChild(el);
+            setTimeout(() => el.remove(), 4200);
+          }, 600 * i),
+        );
+        return fresh;
+      }
+      $("resumeBtn").onclick = () => resume();
+      $("restartBtn").onclick = () => startAgain();
+      $("quitBtn").onclick = () => {
+        checkpoint();
+        toTitle();
+      };
+      $("retryBtn").onclick = () => startAgain();
+      $("titleBtn").onclick = () => showMap();
+      $("nextBtn").onclick = () => {
+        const won = game.status === "won";
+        if (run.kind === "level" && won && spec.n === LEVELS) return startEndless(LEVELS + 1, 0);
+        if (run.kind === "level") return startLevel(won ? Math.min(save.unlocked, spec.n + 1) : spec.n);
+        if (run.kind === "endless") return won ? startEndless(spec.n + 1, run.total) : startEndless(LEVELS + 1, 0);
+        startAgain();
+      };
+
+      function toTitle() {
+        screen = "title";
+        paused = false;
+        const r = save.resume;
+        $("continueBtn").style.display = r ? "" : "none";
+        if (r) $("continueBtn").textContent = `Continue level ${r.n} (${Math.floor(r.state.t)} s in)`;
+        $("playBtn").textContent = save.unlocked > 1 ? `Play level ${save.unlocked}` : "Play";
+        $("progressLine").textContent = save.unlocked > 1 ? `${Save.totalStars(save)} of 300 stars - ${save.coins} coins` : "";
+        const endlessOpen = endlessUnlocked();
+        $("endlessBtn").disabled = !endlessOpen;
+        $("endlessBtn").textContent = endlessOpen ? (save.endless.best > LEVELS ? `Endless (best: level ${save.endless.best})` : "Endless") : "Endless (clear level 100)";
+        const d = save.daily[today()];
+        $("dailyBtn").textContent = d ? `Daily Challenge (${"★".repeat(d.stars) || "tried"}, best ${d.best})` : "Daily Challenge";
+        $("timeBtn").disabled = !Object.values(save.levels).some((l) => l.wins > 0);
+        $("soundBtn").textContent = `Sound: ${sfx.enabled ? "ON" : "OFF"}`;
+        profileLine();
+        show("titleScreen");
+        if (!demo) startDemo();
+      }
+
+      function continueSaved() {
+        const r = save.resume;
+        const s = r && restoreGame(r.state, levelSpec(r.n));
+        if (!s) {
+          clearResume();
+          return toTitle();
+        }
+        startLevel(r.n, s);
+      }
+
+      function showMap() {
+        screen = "map";
+        $("mapShopBtn").textContent = `Garage (${save.coins} coins)`;
+        if (!demo) startDemo();
+        const box = $("worlds");
+        box.innerHTML = "";
+        for (const w of WORLDS) {
+          const first = 10 * (w.id - 1) + 1;
+          let stars = 0;
+          for (let n = first; n < first + 10; n++) stars += Save.starsOf(save, n);
+          const hex = (c) => "#" + c.toString(16).padStart(6, "0");
+          const div = document.createElement("div");
+          div.className = "world" + (first > save.unlocked ? " locked" : "");
+          div.style.background = `linear-gradient(160deg, ${hex(w.floor)}33, ${hex(w.sky)}22)`;
+          div.innerHTML = `<h3><span>${w.id}. ${w.name}</span><span style="color:#7d6403">${stars}/30 ★</span></h3><div class="lvls"></div>`;
+          const lv = div.querySelector(".lvls");
+          for (let n = first; n < first + 10; n++) {
+            const b = document.createElement("button");
+            const st = Save.starsOf(save, n);
+            b.className = "lvl" + (isBoss(n) ? " boss" : "") + (n === save.unlocked ? " next" : "");
+            b.innerHTML = `${isBoss(n) ? "BOSS" : n}<small>${"★".repeat(st)}</small>`;
+            b.title = n > save.unlocked ? "Locked: clear the level before it" : `Level ${n}`;
+            b.disabled = n > save.unlocked;
+            b.onclick = () => startLevel(n);
+            lv.appendChild(b);
+          }
+          box.appendChild(div);
+        }
+        $("mapStars").textContent = `${Save.totalStars(save)} of 300 stars - ${save.coins} coins - levels unlock one by one`;
+        show("mapScreen");
+      }
+
+      function startDemo() {
+        demo = true;
+        spec = levelSpec(1);
+        view.load(spec);
+        view.resetCamera();
+        game = createGame(spec, { mode: "auto" });
+      }
+
+      // ---------------------------------------------------------------- runs (G6)
+      const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, your own date
+      const endlessUnlocked = () => !!(save.levels[LEVELS] && save.levels[LEVELS].wins > 0);
+      function runLabel() {
+        if (run.kind === "endless") return `Endless level ${spec.n}`;
+        if (run.kind === "daily") return `Daily Challenge ${run.date}`;
+        if (run.kind === "time") return `Time Attack: level ${spec.n}`;
+        return `Level ${spec.n}`;
+      }
+      function startLevel(n, resumed = null) {
+        n = Math.max(1, Math.min(save.unlocked, LEVELS, Math.round(n)));
+        startRun({ kind: "level", n }, levelSpec(n), resumed);
+      }
+      function startEndless(n, total) {
+        if (!endlessUnlocked()) return toTitle();
+        startRun({ kind: "endless", n, total }, levelSpec(Math.max(LEVELS + 1, n)));
+      }
+      function startDaily() {
+        const date = today();
+        startRun({ kind: "daily", date }, dailySpec(date));
+      }
+      function startTime(n) {
+        startRun({ kind: "time", n }, levelSpec(n));
+      }
+      function startAgain() {
+        if (run.kind === "level") return startLevel(spec.n);
+        if (run.kind === "daily") return startRun(run, dailySpec(run.date));
+        startRun(run, levelSpec(spec.n));
+      }
+      function showTimeAttack() {
+        screen = "time";
+        if (!demo) startDemo();
+        const box = $("timeList");
+        box.innerHTML = "";
+        let listed = 0;
+        for (let n = 1; n <= LEVELS; n++) {
+          const rec = save.levels[n];
+          if (!rec || !rec.wins) continue;
+          listed++;
+          const best = save.timeAttack[n];
+          const b = document.createElement("button");
+          b.className = "lvl" + (isBoss(n) ? " boss" : "");
+          b.innerHTML = `${n}<small>${best ? `${best.toFixed(1)} s` : "no time yet"}</small>`;
+          b.title = `${TEMPLATES[levelSpec(n).template].name}${best ? `, best ${best.toFixed(2)} s` : ""}`;
+          b.onclick = () => startTime(n);
+          box.appendChild(b);
+        }
+        if (!listed) box.textContent = "Clear a level first.";
+        show("timeScreen");
+      }
+      function showScores() {
+        screen = "scores";
+        const body = $("scoresBody");
+        body.innerHTML = "";
+        save.scores.forEach((s, i) => {
+          const tr = document.createElement("tr");
+          const when = new Date(s.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          for (const [v, cls] of [[i + 1, "num"], [s.score.toLocaleString(), "num"], [s.label, ""], [s.mode, ""], [when, ""]]) {
+            const td = document.createElement("td");
+            td.textContent = v;
+            if (cls) td.className = cls;
+            tr.appendChild(td);
+          }
+          body.appendChild(tr);
+        });
+        $("scoresSub").textContent = save.scores.length
+          ? `Your top ${save.scores.length} runs in this profile. Endless scores add up every level of the run.`
+          : "No scores yet: finish a level, a Daily Challenge or an Endless run.";
+        show("scoresScreen");
+      }
+
+      function startRun(r, sp, resumed = null) {
+        run = r;
+        demo = false;
+        spec = sp;
+        const n = spec.n;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // Space is fire now, not the button
+        hits.length = 0;
+        hold = slow = hurt = 0;
+        mouse.fire = mouse.special = dashKey = false;
+        view.setPaint(paintNow());
+        view.load(spec);
+        view.resetCamera();
+        if (!resumed && r.kind === "level") clearResume();
+        game = resumed || createGame(spec, { mode, upgrades: save.upgrades });
+        game.mode = mode;
+        lastCheckpoint = game.t;
+        controls.reset();
+        controls.setMode(mode);
+        screen = "play";
+        paused = false;
+        show(null);
+        const tpl = TEMPLATES[spec.template].name;
+        $("levelName").textContent = run.kind === "level" ? `${n}. ${spec.name} - ${tpl}` : `${runLabel()} - ${spec.name} - ${tpl}`;
+        const best = run.kind === "time" && save.timeAttack[n] ? ` - beat ${save.timeAttack[n].toFixed(1)} s` : "";
+        const total = run.kind === "endless" && run.total ? ` - run score ${run.total.toLocaleString()}` : "";
+        const boss = spec.boss && bossOf(spec);
+        banner(resumed ? `LEVEL ${n} RESUMED` : boss ? boss.name.toUpperCase() : runLabel().toUpperCase(), (boss ? boss.tip : TEMPLATES[spec.template].goal) + best + total, boss ? 3 : 2.2);
+      }
+
+      function pause(why = "") {
+        paused = true;
+        mouse.fire = mouse.special = dashKey = false;
+        checkpoint();
+        $("pauseTitle").textContent = why ? "Safety pause" : "Paused";
+        $("pauseWhy").textContent = why || "Timer frozen. Nothing is lost.";
+        show("pauseScreen");
+      }
+      function resume() {
+        paused = false;
+        controls.reset(); // a fresh gear has to be shown again after a pause
+        show(null);
+      }
+      function togglePause() {
+        paused ? resume() : pause();
+      }
+
+      function banner(text, small = "", secs = 1.5) {
+        $("banner").innerHTML = `${text}${small ? `<small>${small}</small>` : ""}`;
+        $("banner").classList.add("show");
+        bannerT = secs;
+      }
+
+      function floater(x, y, text, color) {
+        const r = canvas.getBoundingClientRect();
+        const [px, py, ok] = view.project(x, y, 2, r.width, r.height);
+        if (!ok) return;
+        const el = document.createElement("div");
+        el.className = "floater";
+        el.textContent = text;
+        if (color) el.style.color = color;
+        el.style.left = `${px}px`;
+        el.style.top = `${py}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      }
+
+      // ---------------------------------------------------------------- input
+      function readInput(nowMs) {
+        const hand = cam.current(nowMs);
+        const charged = game.player.special >= 1;
+        const g = controls.update(hand.gesture, hand.steer, nowMs / 1000, charged);
+        if (g.to_manual) setMode("manual");
+        const inp = { throttle: g.throttle, steer: g.steer, fire: g.fire, special: g.special, aim: g.aim, turret: 0 };
+        // keys: held keys drive directly (no cruise)
+        const fwd = key("KeyW", "ArrowUp") ? 1 : 0,
+          back = key("KeyS", "ArrowDown") ? 1 : 0,
+          left = key("KeyA", "ArrowLeft") ? 1 : 0,
+          right = key("KeyD", "ArrowRight") ? 1 : 0;
+        if (mode === "manual" && (fwd || back || left || right)) {
+          inp.throttle = fwd ? 1 : back ? -0.7 : 0;
+          inp.steer = right - left;
+        }
+        if (mode === "auto" && (left || right)) inp.aim = right - left;
+        if (key("Space", "KeyF")) inp.fire = true;
+        if (key("KeyX") && charged) inp.special = true;
+        inp.turret = key("KeyE") ? 1 : key("KeyQ") ? -1 : 0;
+        // gamepad: the stick drives directly while it's pushed; B holds the tank stopped
+        if (pad.connected) {
+          if (mode === "manual" && (pad.throttle || pad.steer)) {
+            inp.throttle = pad.throttle;
+            inp.steer = pad.steer;
+          }
+          if (pad.stop) inp.throttle = inp.steer = 0;
+          if (mode === "auto" && pad.aim) inp.aim = pad.aim;
+          if (pad.fire) inp.fire = true;
+          if (pad.special && charged) inp.special = true;
+          if (pad.held.lb || pad.held.rb) inp.turret = pad.held.rb ? 1 : -1;
+          else if (mode === "manual" && pad.aim) inp.turret = pad.aim;
+        }
+        // mouse aim and buttons
+        if (inp.turret) mouse.at = -1e9;
+        if (mouseOn(nowMs)) {
+          const r = canvas.getBoundingClientRect();
+          inp.aimAt = view.pick(mouse.x, mouse.y, r.width, r.height);
+          if (mouse.fire) inp.fire = true;
+        }
+        if (mouse.special && charged) inp.special = true;
+        inp.dash = dashKey || pad.dash;
+        mouse.special = dashKey = false;
+        return { inp, g, hand };
+      }
+
+      // result-screen gestures: hold point up = first button, fist = title
+      let resultGesture = { g: "none", since: 0 };
+      function resultHand(nowMs) {
+        const hand = cam.current(nowMs);
+        if (hand.gesture !== resultGesture.g) resultGesture = { g: hand.gesture, since: nowMs };
+        if (nowMs - resultGesture.since < 600) return;
+        if (hand.gesture === "point") {
+          resultGesture.since = Infinity;
+          $("nextBtn").click();
+        } else if (hand.gesture === "fist") {
+          resultGesture.since = Infinity;
+          showMap();
+        }
+      }
+
+      // ---------------------------------------------------------------- events
+      const SOUND_OF = {
+        hit: "hit",
+        explode: "explode",
+        clang: "clang",
+        weakSpot: "weakSpot",
+        playerHit: "playerHit",
+        crystal: "pickup",
+        powerup: "powerup",
+        repair: "pickup",
+        checkpoint: "checkpoint",
+        combo: "combo",
+        special: "special",
+        bossPhase: "bossPhase",
+        gateOpen: "gate",
+        win: "win",
+        lose: "lose",
+        barrel: "barrel",
+        strike: "barrel",
+        stun: "clang",
+        bossMove: "gate",
+        dash: "dash",
+        shieldBlock: "shieldBlock",
+      };
+      // hold: a blink of near-stillness on a kill; slow: the last moment of a level in slow motion;
+      // hurt: the red edge after a hit; hits: where recent hits came from
+      let hold = 0,
+        slow = 0,
+        hurt = 0;
+      const hits = [];
+      function onEvents(events) {
+        for (const e of events) {
+          if (e.type === "fire") sfx.play(e.owner === "p" ? "fire" : "enemyFire");
+          else if (SOUND_OF[e.type]) sfx.play(SOUND_OF[e.type]);
+          if (e.type === "explode") hold = Math.max(hold, e.big ? 0.09 : 0.035);
+          else if (e.type === "blast" || e.type === "barrel") hold = Math.max(hold, 0.05);
+          else if (e.type === "playerHit") {
+            hurt = 1;
+            if (e.from) hits.push({ ...e.from, t: 1 });
+          } else if (e.type === "win" || e.type === "lose") slow = 0.9;
+          if (e.type === "floater") floater(e.x, e.y, e.text);
+          else if (e.type === "wave") banner(`WAVE ${e.n}/${e.of}`, "", 1.2);
+          else if (e.type === "combo") {
+            banner(`COMBO x${e.mult}`, `${e.n} hits in a row`, 1.0);
+          } else if (e.type === "comboBreak") floater(game.player.x, game.player.y, "combo lost", "#f87171");
+          else if (e.type === "checkpoint") floater(e.x, e.y, "CHECKPOINT", "#22d3ee");
+          else if (e.type === "switch") banner("GATE OPEN", `switch ${e.n} done`, 1.0);
+          else if (e.type === "crystal") floater(e.x, e.y, "+100", "#67e8f9");
+          else if (e.type === "powerup") floater(e.x, e.y, POWERUP_INFO[e.kind].name.toUpperCase(), "#" + PICKUP_COLOURS[e.kind].toString(16).padStart(6, "0"));
+          else if (e.type === "bossPhase") banner(`BOSS PHASE ${e.phase}`, e.phase === 3 ? "faster, and it calls for help" : "faster, and it fires a fan of shells", 1.4);
+          else if (e.type === "clang") floater(e.x, e.y, "CLANG", "#fbbf24");
+          else if (e.type === "weakSpot") floater(e.x, e.y, "WEAK SPOT x2", "#fb7185");
+          else if (e.type === "stun") floater(e.x, e.y, "STUNNED", "#fde047");
+          else if (e.type === "special") banner("SPECIAL!", "", 0.8);
+          else if (e.type === "win" && !demo) setTimeout(() => showResult(), 900);
+          else if (e.type === "lose" && !demo) setTimeout(() => showResult(), 900);
+        }
+      }
+
+      function showResult() {
+        if (screen !== "play") return;
+        screen = "result";
+        const won = game.status === "won";
+        const stars = starsFor(game);
+        const extra = [];
+        let rec;
+        if (run.kind === "level" || run.kind === "time") {
+          rec = Save.recordLevel(save, spec.n, game, stars);
+          if (run.kind === "level") save.resume = null;
+        } else {
+          // Endless and Daily levels aren't story levels: they pay coins and count in stats, nothing unlocks
+          const prev = run.kind === "daily" ? save.daily[run.date] || { best: 0, stars: 0 } : null;
+          const newStars = prev ? Math.max(0, stars - prev.stars) : 0;
+          rec = { won, newStars, newBest: prev ? game.score > prev.best : false, coins: Save.coinsFor(game.score, newStars, won) };
+          save.coins += rec.coins;
+          Save.addStats(save, game);
+          if (prev) save.daily[run.date] = { best: Math.max(prev.best, game.score), stars: Math.max(prev.stars, won ? stars : 0) };
+        }
+        let scoreEntry = null;
+        if (run.kind === "time" && won) {
+          const old = save.timeAttack[spec.n];
+          const t = +game.t.toFixed(2);
+          if (!old || t < old) {
+            save.timeAttack[spec.n] = t;
+            extra.push(old ? `new record, ${(old - t).toFixed(2)} s faster` : "first Time Attack record");
+          } else extra.push(`record ${old.toFixed(2)} s`);
+        }
+        if (run.kind === "endless") {
+          if (won) {
+            run.total += game.score;
+            save.endless.best = Math.max(save.endless.best, spec.n);
+            extra.push(`run score ${run.total.toLocaleString()}`);
+          } else scoreEntry = { score: run.total + game.score, mode: "Endless", label: `Endless to level ${spec.n}`, at: Date.now() };
+        } else {
+          const label = run.kind === "daily" ? `Daily ${run.date}` : run.kind === "time" ? `Time Attack ${spec.n} (${game.t.toFixed(1)} s)` : `Level ${spec.n}`;
+          scoreEntry = { score: game.score, mode: { level: "Story", daily: "Daily", time: "Time Attack" }[run.kind], label, at: Date.now() };
+        }
+        if (scoreEntry && scoreEntry.score > 0) {
+          const rank = Save.addScore(save, scoreEntry);
+          if (rank >= 0) extra.push(rank === 0 ? "new high score!" : `high score #${rank + 1}`);
+        }
+        const fresh = achievementsCheck(game);
+        persist();
+        $("resultReward").textContent =
+          `+${rec.coins + fresh.length * ACH_COINS} coins` +
+          (rec.newStars ? ` - ${rec.newStars} new star${rec.newStars > 1 ? "s" : ""}` : "") +
+          (rec.newBest ? " - new best score!" : "") +
+          extra.map((x) => ` - ${x}`).join("");
+        $("resultTitle").textContent = won ? (spec.template === "boss" ? "BOSS DEFEATED!" : "LEVEL CLEAR!") : "GAME OVER";
+        $("resultStars").innerHTML = [1, 2, 3].map((i) => `<span class="${i <= stars ? "" : "off"}">★</span>`).join("");
+        const goals = [["Clear the level", won]];
+        goals.push(["Half your hearts left", won && game.player.hp >= game.player.maxHp / 2]);
+        goals.push(spec.template === "survive" ? ["Take one hit at most", won && game.hitsTaken <= 1] : [`Under ${spec.par} s`, won && game.t <= spec.par]);
+        $("resultGoals").innerHTML = goals.map(([t, ok]) => `<span class="${ok ? "" : "miss"}">${ok ? "✔" : "✘"} ${t}</span>`).join(" &nbsp; ");
+        $("resultScore").textContent = game.score.toLocaleString();
+        $("resultInfo").textContent = won
+          ? `Time ${game.t.toFixed(1)} s (par ${spec.par} s) - ${game.kills} kills - best combo ${game.maxCombo}`
+          : game.why;
+        if (run.kind === "level") $("nextBtn").textContent = won ? (spec.n < LEVELS ? `Next: level ${spec.n + 1}` : "Play again") : "Retry";
+        else if (run.kind === "endless") $("nextBtn").textContent = won ? `Next: Endless level ${spec.n + 1}` : "New Endless run";
+        else $("nextBtn").textContent = won ? "Play again" : "Retry";
+        $("retryBtn").style.display = won && run.kind === "level" ? "" : "none";
+        if (run.kind === "level" && won && spec.n === LEVELS) $("nextBtn").textContent = "Play Endless";
+        show("resultScreen");
+      }
+
+      // ---------------------------------------------------------------- HUD
+      const mm = $("minimap").getContext("2d");
+      function drawMinimap() {
+        const W = 170,
+          H = spec.half,
+          k = (W - 10) / (2 * H);
+        const X = (x) => 5 + (x + H) * k,
+          Y = (y) => 5 + (H - y) * k;
+        mm.clearRect(0, 0, W, W);
+        mm.fillStyle = "rgba(148,163,184,0.7)";
+        for (const w of spec.walls) mm.fillRect(X(w.x - w.w / 2), Y(w.y + w.h / 2), w.w * k, w.h * k);
+        mm.fillStyle = "#ef4444";
+        for (const g of spec.gates) if (!game.gatesOpen.includes(g.id)) mm.fillRect(X(g.x - g.w / 2), Y(g.y + g.h / 2), g.w * k, Math.max(2, g.h * k));
+        if (spec.shrink) {
+          const sh = shrinkHalf(game);
+          mm.strokeStyle = "#f97316";
+          mm.strokeRect(X(-sh), Y(sh), 2 * sh * k, 2 * sh * k);
+        }
+        const dot = (x, y, r, c) => {
+          mm.fillStyle = c;
+          mm.beginPath();
+          mm.arc(X(x), Y(y), r, 0, 7);
+          mm.fill();
+        };
+        const cp = spec.checkpoints[game.cp];
+        if (cp) dot(cp.x, cp.y, 5, "#22d3ee");
+        const sw = spec.switches[game.sw];
+        if (sw) dot(sw.x, sw.y, 5, "#f59e0b");
+        if (spec.goal && (!sw || spec.template !== "puzzle")) dot(spec.goal.x, spec.goal.y, 5, "#22c55e");
+        for (const c of game.crystals) if (!c.taken) dot(c.x, c.y, 3, "#67e8f9");
+        for (const u of game.pickups) dot(u.x, u.y, 3, "#fff");
+        for (const b of game.barrels) dot(b.x, b.y, 2, "#fb923c");
+        for (const q of game.strikes) dot(q.x, q.y, q.r * k, "rgba(239,68,68,0.6)");
+        if (game.convoy && !game.convoy.done) dot(game.convoy.x, game.convoy.y, 4, "#0ea5e9");
+        for (const e of game.enemies) dot(e.x, e.y, e.kind === "boss" ? 6 : 3, "#f87171");
+        const p = game.player;
+        mm.save();
+        mm.translate(X(p.x), Y(p.y));
+        mm.rotate(-p.yaw);
+        mm.fillStyle = "#4ade80";
+        mm.beginPath();
+        mm.moveTo(0, -7);
+        mm.lineTo(5, 5);
+        mm.lineTo(-5, 5);
+        mm.fill();
+        mm.restore();
+      }
+
+      // ---------------------------------------------------------------- overlay: edge arrows, hit marks, crosshair
+      const ov = $("overlay");
+      const og = ov.getContext("2d");
+      function drawOverlay(now, dt) {
+        const r = canvas.getBoundingClientRect();
+        const W = Math.round(r.width),
+          Hh = Math.round(r.height);
+        if (ov.width !== W || ov.height !== Hh) {
+          ov.width = W;
+          ov.height = Hh;
+        }
+        og.clearRect(0, 0, W, Hh);
+        const live = screen === "play" && !paused && game.status === "playing";
+        canvas.classList.toggle("aim", live && mouseOn(now));
+        hurt = Math.max(0, hurt - dt * 1.6);
+        const low = live && game.player.hp <= 1 ? 0.35 + 0.15 * Math.sin(now / 160) : 0;
+        $("hurt").style.opacity = demo ? 0 : Math.max(hurt * 0.8, low).toFixed(2);
+        if (demo || screen !== "play" || paused) return;
+        // an arrow on an oval round the middle, for things that are off the screen
+        const arrow = (x, y, size, colour, label) => {
+          const a = view.bearing(x, y);
+          const ax = W / 2 + Math.sin(a) * W * 0.36,
+            ay = Hh / 2 - Math.cos(a) * Hh * 0.36;
+          og.save();
+          og.translate(ax, ay);
+          og.rotate(a);
+          og.fillStyle = colour;
+          og.strokeStyle = "rgba(2,6,23,0.7)";
+          og.lineWidth = 2;
+          og.beginPath();
+          og.moveTo(0, -size);
+          og.lineTo(size * 0.8, size * 0.7);
+          og.lineTo(0, size * 0.3);
+          og.lineTo(-size * 0.8, size * 0.7);
+          og.closePath();
+          og.stroke();
+          og.fill();
+          og.restore();
+          if (label) {
+            og.font = "700 13px system-ui, sans-serif";
+            og.textAlign = "center";
+            og.fillStyle = colour;
+            og.fillText(label, ax, ay + size + 16);
+          }
+        };
+        const off = (x, y) => {
+          const [px, py, ok] = view.project(x, y, 1, W, Hh);
+          return !ok || px < 10 || px > W - 10 || py < 0 || py > Hh;
+        };
+        const p = game.player;
+        const dist = (o) => Math.hypot(o.x - p.x, o.y - p.y);
+        const near = game.enemies.filter((e) => off(e.x, e.y)).sort((a, b) => dist(a) - dist(b)).slice(0, 6);
+        for (const e of near) arrow(e.x, e.y, e.warn > 0 ? 17 : 11, e.warn > 0 ? "#fca5a5" : "rgba(239,68,68,0.85)");
+        const wp = waypoint(game);
+        if (wp && off(wp.x, wp.y)) arrow(wp.x, wp.y, 15, { checkpoint: "#22d3ee", switch: "#f59e0b", goal: "#22c55e", convoy: "#38bdf8", crystal: "#67e8f9" }[wp.kind], `${Math.round(dist(wp))} m`);
+        // where a hit came from: a red arc
+        for (let i = hits.length - 1; i >= 0; i--) {
+          const h = hits[i];
+          h.t -= dt * 0.9;
+          if (h.t <= 0) {
+            hits.splice(i, 1);
+            continue;
+          }
+          const a = view.bearing(h.x, h.y) - Math.PI / 2;
+          og.strokeStyle = `rgba(248,113,113,${h.t.toFixed(2)})`;
+          og.lineWidth = 9;
+          og.beginPath();
+          og.arc(W / 2, Hh / 2, Math.min(W, Hh) * 0.24, a - 0.35, a + 0.35);
+          og.stroke();
+        }
+        if (live && mouseOn(now)) {
+          const ready = p.fireCd <= 0;
+          og.strokeStyle = ready ? "#fff" : "rgba(255,255,255,0.55)";
+          og.lineWidth = 2;
+          og.beginPath();
+          og.arc(mouse.x, mouse.y, ready ? 11 : 15, 0, 7);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            og.moveTo(mouse.x + dx * 6, mouse.y + dy * 6);
+            og.lineTo(mouse.x + dx * 18, mouse.y + dy * 18);
+          }
+          og.stroke();
+        }
+      }
+
+      let lastCombo = 0;
+      function drawHud(g, hand) {
+        const ob = objective(game);
+        $("objective").textContent = ob.text;
+        const left = spec.template === "survive" ? Math.max(0, spec.surviveT - game.t) : ob.left;
+        $("timer").textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
+        $("timer").className = left < 10 && spec.template !== "survive" ? "low" : "";
+        $("score").textContent = game.score.toLocaleString();
+        const m = comboMult(game);
+        $("combo").textContent = game.combo >= 2 ? `${game.combo} combo${m > 1 ? `  x${m}` : ""}` : "";
+        if (game.combo !== lastCombo && game.combo % 5 === 0 && game.combo) {
+          $("combo").classList.remove("pop");
+          void $("combo").offsetWidth;
+          $("combo").classList.add("pop");
+        }
+        lastCombo = game.combo;
+        $("modeBadge").textContent = mode.toUpperCase();
+        $("modeBadge").className = mode;
+        $("gear").textContent = mode === "auto" ? "tank drives" : g && g.gear !== "stop" ? `cruise: ${{ point: "forward", peace: "fast", back: "reverse" }[g.gear]}` : "";
+        const p = game.player;
+        $("hearts").textContent = "♥".repeat(Math.max(0, p.hp)) + "♡".repeat(Math.max(0, p.maxHp - p.hp));
+        $("hearts").style.color = p.hp <= 2 ? "#d60b0b" : "#d50624";
+        $("specialBar").firstElementChild.style.width = `${Math.round(p.special * 100)}%`;
+        $("specialBar").classList.toggle("full", p.special >= 1);
+        $("specialHint").textContent = p.special >= 1 ? (mode === "auto" ? "READY: peace, X or right click" : "READY: hold open palm, X or right click") : "";
+        $("dashBar").firstElementChild.style.width = `${Math.round(100 * (1 - p.dashCd / DASH.cooldown))}%`;
+        $("dashHint").textContent = p.dashCd > 0 ? "" : pad.connected ? "C or LT" : "C";
+        $("powers").innerHTML = Object.entries(game.pw)
+          .filter(([, v]) => v > 0)
+          .map(([k, v]) => `<span class="pw" style="color:#${PICKUP_COLOURS[k].toString(16).padStart(6, "0")}">${POWERUP_INFO[k].name} ${Math.ceil(v)}s</span>`)
+          .join("");
+        const boss = game.enemies.find((e) => e.kind === "boss");
+        $("bossWrap").style.display = boss ? "block" : "none";
+        if (boss) {
+          $("bossName").textContent = `${bossOf(spec).name.toUpperCase()} - phase ${game.bossPhase}`;
+          $("bossBar").firstElementChild.style.width = `${(100 * boss.hp) / boss.maxHp}%`;
+        }
+        if (cam.state.enabled) {
+          const label = { none: "no hand", unknown: "?", fist: "FIST: STOP", open: "OPEN PALM: FIRE", point: "POINT UP", peace: "PEACE", back: "POINT DOWN" };
+          $("gestureAction").textContent = hand.live ? label[hand.gesture] || hand.gesture : "camera stalled";
+          $("gestureAction").style.color = hand.gesture === "open" ? "#7d6403" : hand.gesture === "fist" ? "#d60b0b" : "#0f172a";
+          $("gestureNote").textContent = cam.state.note || (cam.state.pending !== "none" ? `hold ${cam.state.pending}...` : "");
+        }
+        drawMinimap();
+      }
+
+      // ---------------------------------------------------------------- loop
+      function resize() {
+        view.resize(innerWidth, innerHeight - (window.RoverNav ? RoverNav.height : 0));
+      }
+      // the top bar's E-STOP pauses the game (and, on the real rover, the server has already stopped it)
+      addEventListener("rover-estop", (e) => {
+        if (e.detail.on && screen === "play" && !paused) pause("E-STOP pressed. Release it in the top bar, then resume.");
+      });
+      addEventListener("resize", resize);
+      resize();
+
+      // ---------------------------------------------------------------- gamepad
+      const padIn = createPad();
+      let pad = padIn.poll(),
+        padText = "";
+      function padMenus() {
+        const p = pad.pressed;
+        const label = padLabel(pad);
+        if (label !== padText) $("padLine").textContent = padText = label;
+        if (!pad.connected) return;
+        if (screen === "play" && paused) {
+          if (p.start || p.a) resume();
+        } else if (screen === "play") {
+          if (p.start) togglePause();
+          else if (p.y) setMode(mode === "auto" ? "manual" : "auto");
+          else if (p.b && mode === "auto") setMode("manual");
+        } else if (screen === "result") {
+          if (p.a) $("nextBtn").click();
+          else if (p.b) showMap();
+        } else if (screen === "title") {
+          if (p.a || p.start) (save.resume ? continueSaved() : startLevel(save.unlocked));
+          else if (p.y) setMode(mode === "auto" ? "manual" : "auto");
+        } else if (screen === "map") {
+          if (p.a || p.start) startLevel(save.unlocked);
+          else if (p.b) toTitle();
+        } else if (screen === "shop" && p.b) $("shopBackBtn").click();
+        else if (p.b) toTitle(); // trophies, profiles, time attack, scores
+      }
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (screen === "play" && !paused) view.pace(now - lastT); // too slow: draw less
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        pad = padIn.poll();
+        padMenus();
+        let events = [];
+        if (demo) {
+          events = step(game, dt, botInput(game));
+          if (game.status !== "playing") startDemo();
+        } else if (screen === "play" && !paused) {
+          const { inp, g, hand } = readInput(now);
+          hold = Math.max(0, hold - dt);
+          events = step(game, hold > 0 ? dt * 0.12 : dt, inp);
+          onEvents(events);
+          if (game.t - lastCheckpoint >= Save.RESUME_EVERY_S) checkpoint();
+          drawHud(g, hand);
+        } else if (screen === "result") resultHand(now);
+        slow = Math.max(0, slow - dt);
+        view.sync(game, events, paused ? 0 : slow > 0 && !demo ? dt * 0.35 : hold > 0 ? dt * 0.3 : dt);
+        view.render();
+        drawOverlay(now, dt);
+        const rolling = screen === "play" && !paused && game.status === "playing";
+        sfx.engine(Math.min(1, Math.abs(game.player.speed) / 9 + (game.player.dashT > 0 ? 0.5 : 0)), rolling);
+        for (const el of document.querySelectorAll("#hudTL,#hudTR,#hudBL,#minimap")) el.style.visibility = demo ? "hidden" : "visible";
+        if (bannerT > 0) {
+          bannerT -= dt;
+          if (bannerT <= 0) $("banner").classList.remove("show");
+        }
+      }
+      startDemo();
+      setMode(mode);
+      $("banner").classList.remove("show");
+      bannerT = 0;
+      toTitle();
+      pullSave();
+      requestAnimationFrame(frame);
+      window.Arcade = { get game() { return game; }, get save() { return save; }, startLevel, setMode, showMap, continueSaved };
+    </script>
+  </body>
+</html>
