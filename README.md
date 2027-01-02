@@ -74,7 +74,7 @@ shared/
   models.js             Shared procedural 3D model helpers (local copy)
 ```
 
-> **Note on `shared/`:** This repository carries its own standalone copy of `shared/gfx.js` and `shared/models.js` (also copied into [zeus-dogfight](https://github.com/BUDEGlobalEnterprise/zeus-dogfight)). Edits here do not automatically sync to other repositories.
+> **Note on `shared/`:** This repository carries its own standalone copy of `shared/gfx.js` and `shared/models.js` (also copied into [zeus-dogfight](https://github.com/budeglobal/zeus-dogfight)). Edits here do not automatically sync to other repositories.
 
 ## Running tests
 
@@ -102,4 +102,4 @@ Without `three@0.160.0` installed, `game_render.test.mjs` and `game_page.test.mj
 - **Three.js r160** (`rover_game/game/three.min.js`): MIT License — see `rover_game/game/three.LICENSE.txt`.
 - **MediaPipe Tasks Vision** (not bundled; lazily loaded from CDN only if hand gestures are enabled): Apache License 2.0.
 - Our source code is licensed under the **MIT License** — see [LICENSE](LICENSE). Trademarks and brand names (`Bude Made`, `BUDE Global Enterprise`, `CircuitDigest`) are excluded from the MIT grant.
-- Related projects: [games.budeglobal.in](https://games.budeglobal.in/) · [Zeus Dogfight](https://github.com/BUDEGlobalEnterprise/zeus-dogfight) · [Ghost Companion (Debug build)](https://github.com/BUDEGlobalEnterprise/ghost-companion)
+- Related projects: [games.budeglobal.in](https://games.budeglobal.in/) · [Zeus Dogfight](https://github.com/budeglobal/zeus-dogfight) · [Ghost Companion (Debug build)](https://github.com/budeglobal/ghost-companion)
